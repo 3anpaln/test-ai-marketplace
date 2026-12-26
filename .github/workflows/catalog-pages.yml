@@ -46,6 +46,16 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: site/package-lock.json
+      - name: Fetch the public stable snapshot if available
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+        run: |
+          if git ls-remote --exit-code --heads origin refs/heads/stable; then
+            git fetch --no-tags --depth=1 origin refs/heads/stable:refs/remotes/origin/stable
+            printf 'CATALOG_STABLE_REF=refs/remotes/origin/stable\n' >> "$GITHUB_ENV"
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+          fi
       - name: Generate static catalog
         working-directory: site
         run: |

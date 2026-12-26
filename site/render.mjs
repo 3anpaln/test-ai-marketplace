@@ -130,7 +130,7 @@ export function renderHome({ repository, revision, index, entries }) {
   return shell({ title: "Marketplace Catalog", repository, revision, base: "", content, index });
 }
 
-export function renderDetail({ entry, entries, repository, revision, sourceUrl, renderDocument }) {
+export function renderDetail({ entry, entries, repository, revision, sourceUrl, renderDocument, stableRelease }) {
   const base = "../".repeat(entry.route.split("/").length - 1);
   const parent = entries.find(({ id }) => id === entry.parent);
   const children = entries.filter(({ parent }) => parent === entry.id);
@@ -151,7 +151,10 @@ export function renderDetail({ entry, entries, repository, revision, sourceUrl, 
   const content = '<main id="main" class="detail" data-type="' + entry.type + '">' + breadcrumb +
     '<div class="detail-heading"><span class="detail-icon" aria-hidden="true">' +
     ({ plugin: "◆", skill: "✦", agent: "◇", doc: "▤" })[entry.type] + '</span><div><div class="detail-title"><h1>' +
-    e(entry.title) + '</h1>' + badge(labels[entry.type][0]) + (entry.version ? badge("v" + entry.version) : "") + '</div>' +
+    e(entry.title) + '</h1>' + badge(labels[entry.type][0]) +
+    (entry.version ? badge((stableRelease ? "Published " : "") + "v" + entry.version) : "") +
+    (stableRelease ? '<a class="badge" data-type="plugin" href="' + e(stableRelease.url) + '">Stable v' +
+      e(stableRelease.version) + '</a>' : "") + '</div>' +
     (entry.summary ? '<p>' + e(entry.summary) + '</p>' : "") +
     '<div class="detail-meta">' + [entry.author, entry.clients?.join(" · ")].filter(Boolean).map(e).join(" · ") + '</div></div></div>' +
     '<div class="detail-actions"><a class="primary" href="' + e(sourceUrl(entry.source)) + '">View on GitHub ↗</a>' +

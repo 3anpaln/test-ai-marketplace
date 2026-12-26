@@ -75,6 +75,46 @@ Check the Codex `installed` entries for the expected version. If the catalog ref
 
 ## Roll back or respond to an incident
 
+### Restore an exact release on the stable channel
+
+The `stable` branch serves the complete marketplace snapshot from an immutable SDD Engineering release tag. The default branch and GitHub Pages track ongoing marketplace publication. Choose a verified tag whose whole catalog and dependency set are suitable for stable users.
+
+Publish the dependency tags and the SDD Engineering tag after verification. Preview the change, then apply it after reviewing the tagged snapshot and the smoke results.
+
+```powershell
+./scripts/set-stable-release.ps1 -Version 1.0.0
+./scripts/set-stable-release.ps1 -Version 1.0.0 -Apply
+```
+
+For the rehearsal, start at `1.0.0`, repeat with `1.1.0` to promote it, then repeat with `1.0.0` to roll back. The command appends a commit with the selected release's exact Git tree to an existing stable branch. A normal Git push advances the branch without moving either release tag. Use `-Remote` to target a disposable rehearsal remote. Fetch and compare the stable tree with the release tag after each transition.
+
+After a public stable transition, dispatch **Marketplace catalog** from `main`. The SDD Engineering detail page labels the published version from `main` and the stable version from the fetched snapshot. The stable badge links to the manifest at the captured commit.
+
+From a separate Git project with an isolated `CLAUDE_CONFIG_DIR`, register `3anpaln/ai-marketplace#stable` once and install into project scope.
+
+```text
+claude plugin marketplace add "3anpaln/ai-marketplace#stable"
+claude plugin install sdd-engineering@ai-marketplace --scope project
+claude plugin list --json
+```
+
+After promotion or rollback, run `claude plugin marketplace update ai-marketplace`, then `claude plugin update sdd-engineering@ai-marketplace --scope project`. Compare `claude plugin list --json` with the target version. If the installed version is stale, uninstall the project-scoped plugin, install it again from the refreshed marketplace, and verify the cached files against the tag. Claude Code may append a Git revision suffix to the version ID for a branch snapshot. Record the CLI version ID, cached manifest version, and source revision. Start a new session and run the [clean-client smoke test](../plugins/sdd-engineering/evals/README.md#clean-client-smoke-test) from the consuming project.
+
+For Codex, register the same ref in a clean profile and install the dependencies explicitly.
+
+```text
+codex plugin marketplace add 3anpaln/ai-marketplace --ref stable
+codex plugin add engineering-paved-path@ai-marketplace
+codex plugin add research-tools@ai-marketplace
+codex plugin add architecture-review@ai-marketplace
+codex plugin add sdd-engineering@ai-marketplace
+codex plugin list --marketplace ai-marketplace --json
+```
+
+Copy the six [Codex project agents](../plugins/sdd-engineering/README.md#codex) before opening the smoke session. For each promotion or rollback, run `codex plugin marketplace upgrade ai-marketplace --json` and confirm the target version and enabled dependencies in the plugin list. Codex CLI 0.180.0 refreshed the installed package in both directions during rehearsal. Reapply `codex plugin add sdd-engineering@ai-marketplace` if an older client leaves the prior package installed. Refresh any changed project agents from the matching snapshot. In a new session, verify that Run Plan is available and run the approved workflow again.
+
+### Restore behavior for users tracking the default branch
+
 The catalogs in this repository point to bundled packages, so each entry resolves against the marketplace revision the client has checked out. To roll back for users tracking `main`, restore the last good package content through a reviewed PR and publish it with a fresh version in the applicable manifests. Verify that both clients can update from the faulty release. Use a separate test profile with a fixed marketplace tag or commit to reproduce an older package.
 
 On a rollback branch based on the affected release, pass a known-good commit or tag to the same helper. It requires a clean target plugin directory and the same set of client manifests at both revisions. By default it gives the restored package the next patch version after the current one. Review the package diff before preparing the rollback PR. If a rollback also requires catalog or compatibility changes, handle those in the PR.
