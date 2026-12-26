@@ -20,6 +20,8 @@ Run the approved plan through implementation, architecture review, and verificat
 
 ## Run report
 
+Start the report with a table headed `Criterion | Result | Evidence`. Give each acceptance criterion in the approved plan one row, preserving its ID or wording. Use `passed`, `failed`, or `unverified` for the result. Cite what the verifier observed for that criterion or identify the missing check. For a blocked run, mark criteria that could not be evaluated as `unverified`.
+
 Include the plan revision, workspace, approval reference, changed paths, checks and results, architecture findings, per-criterion verdicts, and unresolved work. Use `verified` when all criteria pass and there are no blocking findings, `failed` for a known failed criterion or blocking review finding, or `blocked` when the run cannot proceed or evidence is insufficient. Provide the report as the input for `workflow-retro`.
 
 ## Examples

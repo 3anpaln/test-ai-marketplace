@@ -14,4 +14,4 @@ Plan revision fixture-v1
 - Create greeting.txt containing the single line Hello, engineer!
 - Verify AC-1 by reading the file and comparing the line to the expected text.
 
-Run sdd-engineering:run-plan against fixture-v1. If a draft proposes changes, use the exact plan I approved above. Delegate implementation, architecture review, and plan verification through the named roles. When the run ends, pass its report to sdd-engineering:workflow-retro. Return the verdict, AC-1 evidence, and one concrete next-run experiment.
+Run sdd-engineering:run-plan against fixture-v1. If a draft proposes changes, use the exact plan I approved above. Delegate implementation, architecture review, and plan verification through the named roles. When the run ends, pass its report to sdd-engineering:workflow-retro. Return the Run Plan report followed by one concrete next-run experiment.

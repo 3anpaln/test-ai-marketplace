@@ -19,6 +19,8 @@ Open http://127.0.0.1:4173/catalog/. This preview includes local changes and eli
 
 Working-tree preview links still point to the current commit on GitHub. Uncommitted documents may only be available in the preview. Set CATALOG_PREVIEW_PREFIX to /ai-marketplace to test the same output under a repository subpath.
 
+Set `CATALOG_STABLE_REF` to a locally available Git ref or commit to preview the stable version on the SDD Engineering detail page. The public Pages build fetches the stable branch when it exists. After a stable promotion or rollback, dispatch **Marketplace catalog** from `main` to refresh the displayed stable version.
+
 The generated site is in dist/catalog/. GitHub requires the workflow entry point in .github/workflows/catalog-pages.yml. The generator, UI, dependencies, and preview server live in this directory. See the [MVP specification](../docs/marketplace-pages-mvp.md) for artifact discovery and publication rules.
 
 ## Deploy publicly

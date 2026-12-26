@@ -43,6 +43,20 @@ function repositoryUrl() {
 const repository = repositoryUrl();
 const sourceUrl = (path) => repository + "/blob/" + revision + "/" + encodePath(path);
 const entries = discover(paths, (path) => new TextDecoder("utf-8", { fatal: true }).decode(read(path)));
+let stableRelease;
+if (process.env.CATALOG_STABLE_REF) {
+  const commit = git("rev-parse", "--verify", "--end-of-options", process.env.CATALOG_STABLE_REF + "^{commit}").toString().trim();
+  const packageRoot = "plugins/sdd-engineering/";
+  const manifestPath = packageRoot + ".claude-plugin/plugin.json";
+  const claudeManifest = JSON.parse(git("show", commit + ":" + manifestPath));
+  const codexManifest = JSON.parse(git("show", commit + ":" + packageRoot + "plugin.json"));
+  if (claudeManifest.name !== "sdd-engineering" || codexManifest.name !== claudeManifest.name ||
+      typeof claudeManifest.version !== "string" || !/^\d+\.\d+\.\d+$/.test(claudeManifest.version) ||
+      codexManifest.version !== claudeManifest.version) {
+    throw new Error("Stable SDD Engineering manifests disagree or have an invalid version");
+  }
+  stableRelease = { version: claudeManifest.version, url: repository + "/blob/" + commit + "/" + manifestPath };
+}
 const indexEntries = entries.map(({ id, type, name, title, summary, keywords, parent, version, clients, author, route, documents, catalogText }) => ({
   id, type, name, title, summary, keywords, parent, version, clients, author, route: encodePath(route),
   documents: [
@@ -106,7 +120,10 @@ const files = new Map([
   ["index.html", renderHome({ repository, revision, index: indexPath, entries })],
 ]);
 for (const entry of entries) {
-  files.set(entry.route + "index.html", renderDetail({ entry, entries, repository, revision, sourceUrl, renderDocument }));
+  files.set(entry.route + "index.html", renderDetail({
+    entry, entries, repository, revision, sourceUrl, renderDocument,
+    stableRelease: entry.id === "plugin:sdd-engineering" ? stableRelease : undefined,
+  }));
 }
 
 const dist = join(site, "dist");
